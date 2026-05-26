@@ -1,18 +1,51 @@
 # Layora
 
-A modern, lightweight, HTML-first static site generator built in Python.
+<p align="center">
+  <strong>A lightweight, HTML-first static site generator built with Python.</strong>
+</p>
 
----
+<p align="center">
+  <img alt="Python 3.10+" src="https://img.shields.io/badge/Python-3.10%2B-3776AB?style=flat-square&logo=python&logoColor=white">
+  <img alt="License: MIT" src="https://img.shields.io/badge/License-MIT-green?style=flat-square">
+  <img alt="Static Site Generator" src="https://img.shields.io/badge/Type-Static%20Site%20Generator-blue?style=flat-square">
+  <img alt="HTML First" src="https://img.shields.io/badge/HTML-first-orange?style=flat-square">
+</p>
 
-## What is Layora?
+Layora compiles Markdown and HTML content into clean static websites using Jinja2 layouts, reusable partials, components, collections, static assets, and Python plugins. It is built for developers who want maintainable multi-page sites without a JavaScript framework, hydration layer, or heavy build toolchain.
 
-Layora compiles content files (Markdown or HTML) into a clean static website using Jinja2 templates, reusable layouts, partial includes, and an automatic collections system — with no JavaScript framework, no build toolchain, and no complexity.
+## Table of Contents
 
----
+- [Features](#features)
+- [Installation](#installation)
+- [Quick Start](#quick-start)
+- [Project Structure](#project-structure)
+- [CLI Commands](#cli-commands)
+- [Content Example](#content-example)
+- [Templates](#templates)
+- [Collections](#collections)
+- [Configuration](#configuration)
+- [Plugins](#plugins)
+- [Deployment](#deployment)
+- [Contributing](#contributing)
+
+## Features
+
+- Markdown and HTML content pages
+- TOML frontmatter for page metadata
+- Jinja2 layouts, blocks, partials, and components
+- Automatic collections from content folders such as `content/blog/`
+- Static asset copying from `static/` to `output/`
+- Incremental builds backed by cached file hashes
+- Live reload development server
+- Python plugin hooks for custom build behavior
+- Pure static output that can be deployed anywhere
 
 ## Installation
 
-**Requirements:** Python 3.10+
+Requirements:
+
+- Python 3.10+
+- `pip`
 
 ```bash
 git clone https://github.com/Anooppandikashala/layora.git
@@ -20,71 +53,53 @@ cd layora
 pip install -e .
 ```
 
-Verify:
+Verify the installation:
 
 ```bash
 layora --help
 ```
 
----
-
 ## Quick Start
 
+This repository includes a ready-to-build sample site.
+
 ```bash
-# 1. Create a new project directory
-mkdir my-site && cd my-site
-
-# 2. Copy the example structure from Layora
-cp -r /path/to/layora/{content,templates,static,config.toml} .
-
-# 3. Build
 layora build
-
-# 4. Serve with live reload
 layora serve --port 3000
 ```
 
-Open `http://localhost:3000` in your browser. Edit any file in `content/` or `templates/` — the browser refreshes automatically.
-
----
+Open `http://localhost:3000`, then edit files in `content/`, `templates/`, or `static/`.
 
 ## Project Structure
 
-```
-my-site/
-├── content/                  # Your pages and posts
-│   ├── index.md              # Home page
-│   ├── about.md              # Regular page
-│   └── blog/                 # Blog collection (any subfolder = collection)
-│       ├── index.md          # Blog listing page
-│       └── first-post.md     # Blog post
-│
-├── templates/                # Jinja2 templates
-│   ├── layouts/
-│   │   ├── base.html         # Base layout
-│   │   └── blog.html         # Blog post layout (extends base)
-│   ├── partials/
-│   │   ├── navbar.html       # Reusable navbar
-│   │   └── footer.html       # Reusable footer
-│   └── components/
-│       └── card.html         # Reusable card component
-│
-├── static/                   # Copied as-is to output/
-│   └── css/
-│       └── style.css
-│
-├── plugins/                  # Optional Python plugins
-│   └── sitemap.py
-│
-├── config.toml               # Site configuration
-└── output/                   # Generated site (do not edit)
+```text
+.
+├── layora/              # Core Python package
+├── content/             # Markdown and HTML pages
+├── templates/           # Jinja2 layouts, partials, and components
+├── static/              # CSS, images, scripts, and other static files
+├── plugins/             # Optional Python build plugins
+├── output/              # Generated static site
+├── cache/               # Incremental build cache
+├── config.toml          # Site configuration
+└── pyproject.toml       # Package metadata and dependencies
 ```
 
----
+## CLI Commands
 
-## Creating Content
+```bash
+layora build                   # Build the site into output/
+layora build --incremental     # Rebuild changed content where possible
+layora serve --port 3000       # Build, serve, watch, and live reload
+layora watch                   # Watch and rebuild without serving
+layora clean --yes             # Remove output/ and cache/
+layora new page about          # Create content/about.md
+layora new post hello-world    # Create content/blog/hello-world.md
+```
 
-### Markdown page
+## Content Example
+
+Create Markdown or HTML files in `content/` with TOML frontmatter.
 
 ```markdown
 ---
@@ -93,12 +108,12 @@ layout = "layouts/base.html"
 description = "About this site"
 ---
 
-# About Us
+# About
 
-Write **Markdown** here. You can also use `{{ site.site_name }}` and other template variables.
+Write your Markdown content here.
 ```
 
-### HTML page
+HTML pages are supported too:
 
 ```html
 ---
@@ -107,340 +122,116 @@ layout = "layouts/base.html"
 ---
 
 <h1>Contact</h1>
-<form action="/submit" method="POST">
-  <input type="email" name="email">
-  <button type="submit">Send</button>
-</form>
+<p>Send us a message.</p>
 ```
 
-### HTML page with full Jinja2 inheritance
+## Templates
 
-If your page starts with `{% extends %}`, Layora renders it as a full Jinja2 template and skips the layout frontmatter:
-
-```html
-{% extends "layouts/base.html" %}
-
-{% block content %}
-<h1>Custom Page</h1>
-<p>Full control over the layout.</p>
-{% endblock %}
-```
-
----
-
-## Frontmatter Reference
-
-Frontmatter uses TOML syntax between `---` delimiters at the top of the file.
-
-```toml
----
-title = "Page Title"                   # Required for <title> tag
-layout = "layouts/base.html"           # Which layout to use
-description = "Short description"      # Used in meta description
-date = "2024-01-15"                    # Used for sorting collections
-tags = ["python", "tutorial"]          # Tag list
-draft = true                           # Exclude from build
----
-```
-
-Any extra field you add is accessible in templates as `{{ page.metadata.your_field }}`.
-
----
-
-## Layouts
-
-Layouts live in `templates/layouts/`. They wrap your content.
-
-### Base layout example (`templates/layouts/base.html`)
+Layouts live in `templates/layouts/` and wrap page content.
 
 ```html
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <title>{{ page.title }} — {{ site.site_name }}</title>
+  <title>{{ page.title }} - {{ site.site_name }}</title>
   <link rel="stylesheet" href="{{ url('css/style.css') }}">
-  {% block head %}{% endblock %}
 </head>
 <body>
   {% include "partials/navbar.html" %}
-  <main>
-    {% block content %}
-    {{ content }}
-    {% endblock %}
-  </main>
+  <main>{{ content }}</main>
   {% include "partials/footer.html" %}
 </body>
 </html>
 ```
 
-### Extending a layout (`templates/layouts/blog.html`)
-
-```html
-{% extends "layouts/base.html" %}
-
-{% block content %}
-<article>
-  <h1>{{ page.title }}</h1>
-  <time>{{ page.date }}</time>
-  <div class="content">{{ content }}</div>
-</article>
-{% endblock %}
-```
-
-In a content page, select a layout with frontmatter:
-
-```toml
-layout = "layouts/blog.html"
-```
-
----
-
-## Partials
-
-Reusable HTML fragments. Include them anywhere in a layout or content page:
-
-```html
-{% include "partials/navbar.html" %}
-{% include "partials/footer.html" %}
-```
-
-Partials have access to the same `page` and `site` variables as layouts.
-
----
-
-## Components
-
-Components live in `templates/components/`. They work the same as partials but are intended for reusable UI blocks.
-
-```html
-{% for post in site.blog %}
-{% include "components/card.html" %}
-{% endfor %}
-```
-
-Inside the loop, `post` is available in `card.html`.
-
----
+Use `templates/partials/` for shared fragments and `templates/components/` for reusable UI sections.
 
 ## Collections
 
-Any subfolder in `content/` automatically becomes a collection.
+Every subdirectory in `content/` becomes a collection:
 
+```text
+content/blog/first-post.md -> site.blog
+content/docs/intro.md     -> site.docs
 ```
-content/blog/first-post.md   →  site.blog
-content/docs/intro.md        →  site.docs
-```
 
-**`index.md` files inside a collection folder are excluded from the collection** — they serve as the collection's listing page.
-
-Loop over a collection in any template or content file:
+Collection `index.md` files act as listing pages and are excluded from collection items.
 
 ```html
 {% for post in site.blog %}
-<a href="{{ post.url }}">{{ post.title }}</a>
+  <a href="{{ post.url }}">{{ post.title }}</a>
 {% endfor %}
 ```
 
-Available on each item: `post.title`, `post.url`, `post.date`, `post.tags`, `post.description`, `post.draft`, `post.slug`, `post.metadata`.
+## Configuration
 
-Collections are sorted by `date` descending, then `title`.
-
----
-
-## Template Variables
-
-### `site` object
-
-| Variable | Source |
-|---|---|
-| `site.site_name` | `config.toml` |
-| `site.base_url` | `config.toml` |
-| `site.base_path` | derived from `base_url` |
-| `site.description` | `config.toml` |
-| `site.blog` | content/blog/ collection |
-| `site.docs` | content/docs/ collection |
-| `site.YOUR_KEY` | any extra key in `config.toml` |
-
-### `page` object
-
-| Variable | Source |
-|---|---|
-| `page.title` | frontmatter `title` |
-| `page.description` | frontmatter `description` |
-| `page.date` | frontmatter `date` |
-| `page.tags` | frontmatter `tags` |
-| `page.url` | computed from file path |
-| `page.slug` | filename without extension |
-| `page.draft` | frontmatter `draft` |
-| `page.metadata` | full frontmatter dict |
-
-### `content` variable
-
-The rendered HTML of the current page body. Output it in your layout:
-
-```html
-{{ content }}
-```
-
-### `url()` helper
-
-Prepends `base_path` to any path. Use for all asset and internal links:
-
-```html
-<link rel="stylesheet" href="{{ url('css/style.css') }}">
-<a href="{{ url('/about/') }}">About</a>
-```
-
----
-
-## Config Reference (`config.toml`)
+Configure your site in `config.toml`.
 
 ```toml
-site_name    = "My Site"           # Site title
-base_url     = "https://example.com"  # Full URL (sets base_path automatically)
-description  = "My site description"
-author       = "Your Name"         # Accessible as site.author
+site_name = "My Layora Site"
+base_url = "https://example.com"
+description = "A fast, beautiful static site built with Layora"
+author = "Your Name"
+```
 
-# Optional overrides
+Common optional settings:
+
+```toml
 default_layout = "layouts/base.html"
-pretty_urls    = true              # content/about.md → /about/
-output_dir     = "output"
-content_dir    = "content"
-templates_dir  = "templates"
-static_dir     = "static"
+pretty_urls = true
+output_dir = "output"
+content_dir = "content"
+templates_dir = "templates"
+static_dir = "static"
 ```
 
-Any key not listed above is accessible in templates as `site.your_key`.
-
----
-
-## CLI Reference
-
-```bash
-layora build                   # Full build
-layora build --incremental     # Rebuild only changed content files
-layora serve                   # Build + serve with live reload (default port 3000)
-layora serve --port 8080       # Custom port
-layora watch                   # Watch and rebuild without server
-layora clean                   # Delete output/ and cache/
-layora new page about          # Create content/about.md
-layora new post my-first-post  # Create content/blog/my-first-post.md
-```
-
----
-
-## URL Structure
-
-With `pretty_urls = true` (default):
-
-| Content file | Output file | URL |
-|---|---|---|
-| `content/index.md` | `output/index.html` | `/` |
-| `content/about.md` | `output/about/index.html` | `/about/` |
-| `content/blog/first-post.md` | `output/blog/first-post/index.html` | `/blog/first-post/` |
-| `content/blog/index.md` | `output/blog/index.html` | `/blog/` |
-
----
-
-## Static Assets
-
-Everything in `static/` is copied as-is to `output/`:
-
-```
-static/css/style.css   →   output/css/style.css   →   /css/style.css
-static/js/app.js       →   output/js/app.js        →   /js/app.js
-static/images/logo.png →   output/images/logo.png  →   /images/logo.png
-```
-
-Reference in templates using `url()`:
-
-```html
-<link rel="stylesheet" href="{{ url('css/style.css') }}">
-<img src="{{ url('images/logo.png') }}" alt="Logo">
-```
-
----
+Any extra key is available in templates through the `site` object.
 
 ## Plugins
 
-Create a `.py` file in `plugins/`. Any class inheriting from `layora.plugins.Plugin` is loaded automatically.
+Create Python plugins in `plugins/`. Any class inheriting from `layora.plugins.Plugin` is loaded automatically.
 
 ```python
-from layora.plugins import Plugin
 from pathlib import Path
+from layora.plugins import Plugin
 
-class MyPlugin(Plugin):
-    name = "my-plugin"
-
-    def on_site_init(self, config):
-        pass  # Called once before the build starts
-
-    def on_page_parsed(self, page):
-        pass  # Called after each page is parsed (before render)
-
-    def on_page_rendered(self, page):
-        pass  # Called after each page is rendered
+class SitemapPlugin(Plugin):
+    name = "sitemap"
 
     def on_build_complete(self, pages, output_dir: Path):
-        pass  # Called after all pages are built
+        pass
 ```
 
-A working `plugins/sitemap.py` is included in the example site — it generates `output/sitemap.xml` on every build.
-
----
-
-## Incremental Builds
-
-Layora caches MD5 hashes of all content files in `cache/hashes.json`.
-
-- **Content file changed** → only that page rebuilds
-- **Template file changed** → all pages rebuild (templates have no per-page dependency tracking yet)
-- **Static file changed** → that file is copied
-
-```bash
-layora build --incremental
-```
-
----
-
-## Development Workflow
-
-```bash
-layora serve --port 3000
-```
-
-1. Opens a live-reload server at `http://localhost:3000`
-2. Watches `content/`, `templates/`, and `static/` for changes
-3. Rebuilds automatically on every save
-4. Refreshes the browser
-
----
+The included `plugins/sitemap.py` demonstrates build-complete generation of `output/sitemap.xml`.
 
 ## Deployment
 
-The `output/` directory is a complete, self-contained static site. Deploy it anywhere:
+Build the site:
 
-**Netlify / Vercel**
-```
-Build command: layora build
-Publish dir:   output
-```
-
-**GitHub Pages**
 ```bash
 layora build
-cp -r output/* docs/
-git add docs && git commit -m "deploy" && git push
 ```
 
-**Any static host (S3, Cloudflare Pages, etc.)**
-Upload the contents of `output/` directly.
+Deploy the contents of `output/` to any static host, including Netlify, Vercel, GitHub Pages, Cloudflare Pages, S3, or a traditional web server.
 
----
+Typical static host settings:
 
-## Project Philosophy
+```text
+Build command: layora build
+Publish directory: output
+```
 
-- **HTML-first** — no React, no hydration, no virtual DOM
-- **Simple** — one config file, predictable folder structure
-- **Fast** — incremental builds, minimal dependencies
-- **Extensible** — plugins for anything else
+## Contributing
+
+Contributions are welcome. Before opening a pull request:
+
+1. Install the project with `pip install -e .`.
+2. Make focused changes in `layora/`, `content/`, `templates/`, or documentation.
+3. Run `layora build` to verify the sample site still builds.
+4. Include a short summary and validation notes in the pull request.
+
+There is currently no committed test suite. If you add tests, place them in `tests/` and use `test_*.py` naming.
+
+## License
+
+This project is licensed under the MIT License.
